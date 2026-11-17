@@ -2063,142 +2063,101 @@
               <p style="color: var(--text-secondary);">Review the AI-assisted analysis generated from the uploaded ultrasound image.</p>
             </div>
 
-            <div class="results-dashboard">
+            <div class="results-dashboard" style="display: block;">
               
-              <!-- LEFT COLUMN: Patient Info, Summary, Actions -->
-              <div class="results-col">
+              <!-- Patient Information Card -->
+              <div class="patient-id-card" style="margin-bottom: 2rem; text-align: center; max-width: 600px; margin-left: auto; margin-right: auto; padding: 1.2rem;">
+                <div style="font-size: 0.85rem; color: var(--teal-400); font-weight: 700; text-transform: uppercase; margin-bottom: 0.8rem; letter-spacing: 0.05em;"><i class="fas fa-id-card"></i> Patient Record</div>
+                <div id="patientInfoText" style="font-size: 1.15rem; font-weight: 500;"></div>
+              </div>
+
+              <!-- Full Horizontal Container -->
+              <div class="findings-card" style="width: 100%; padding: 2rem;">
                 
-                <!-- Patient Information Card -->
-                <div class="patient-id-card">
-                  <div style="font-size: 0.75rem; color: var(--teal-400); font-weight: 700; text-transform: uppercase; margin-bottom: 0.8rem; letter-spacing: 0.05em;"><i class="fas fa-id-card"></i> Patient Record</div>
-                  <div id="patientInfoText" style="font-size: 1.05rem; font-weight: 500;"></div>
+                <!-- Box Heading -->
+                <div style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid rgba(0, 180, 216, 0.3); padding-bottom: 1rem;">
+                  <h3 style="font-size: 1.8rem; color: var(--cyan-400); font-weight: 700; text-transform: uppercase; letter-spacing: 2px;"><i class="fas fa-microscope"></i> Analysis Findings</h3>
                 </div>
 
-                <!-- Analysis Summary Card -->
-                <div class="summary-card">
-                  <div style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; margin-bottom: 1.2rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;"><i class="fas fa-clipboard-check" style="color: var(--cyan-400);"></i> Analysis Summary</div>
-                  
-                  <div class="diag-card" style="margin-bottom: 1rem; background: rgba(0,0,0,0.2); border: none;">
-                    <div class="diag-label">Primary Diagnosis</div>
-                    <div class="diag-value" id="diagLabel" style="font-size: 1.3rem;">—</div>
-                    <div class="confidence-track" style="margin-top: 0.8rem; height: 8px;">
-                      <div class="confidence-fill" id="confBar" style="width: 0%"></div>
-                    </div>
-                    <div class="conf-text" style="font-size: 0.85rem;">Confidence: <strong id="confValue">—</strong></div>
+                <!-- HERO SECTION: 3 Images Side by Side -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+                  <div style="text-align: center; background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="font-size: 0.9rem; color: var(--teal-400); margin-bottom: 0.8rem; font-weight: 600; text-transform: uppercase;">🖼️ Inputed Image</div>
+                    <img id="vizOrigImage" src="" alt="Input Image" style="width: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
                   </div>
-
-                  <div class="diag-card" style="background: rgba(0,0,0,0.2); border: none;">
-                    <div class="diag-label">Risk Assessment</div>
-                    <div id="riskBadgeWrap" style="margin-bottom: 0.6rem;"></div>
-                    <div style="font-size: 0.85rem; color: var(--text-secondary);" id="riskRec">—</div>
+                  <div style="text-align: center; background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="font-size: 0.9rem; color: #ff5252; margin-bottom: 0.8rem; font-weight: 600; text-transform: uppercase;">🧠 Grad-CAM Image</div>
+                    <img id="vizGradcamImage" src="" alt="Grad-CAM Image" style="width: 100%; border-radius: 8px; border: 1px solid rgba(255,82,82,0.4); box-shadow: 0 4px 15px rgba(255,82,82,0.2);">
+                  </div>
+                  <div style="text-align: center; background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="font-size: 0.9rem; color: var(--cyan-500); margin-bottom: 0.8rem; font-weight: 600; text-transform: uppercase;">🎯 Segmented Image</div>
+                    <img id="vizSegmentedImage" src="" alt="Segmented Image" style="width: 100%; border-radius: 8px; border: 1px solid rgba(0,180,216,0.4); box-shadow: 0 4px 15px rgba(0,180,216,0.2);">
                   </div>
                 </div>
 
-                <!-- Probability bars -->
-                <div class="summary-card prob-section">
-                  <div class="report-block-title" style="border: none; margin-bottom: 0.5rem;"><i class="fas fa-chart-bar"></i> Risk Distribution</div>
-                  <div id="probBars"></div>
+                <!-- IN BETWEEN: Analysis Findings Tabs -->
+                <div class="report-tabs" id="reportTabs" style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem;">
+                  <button class="report-tab active" onclick="switchTab('analysis')" style="border-radius: 4px; padding: 0.7rem 1rem;">👶 Condition</button>
+                  <button class="report-tab" onclick="switchTab('risk')" style="border-radius: 4px; padding: 0.7rem 1rem;">⚠️ Risk</button>
+                  <button class="report-tab" onclick="switchTab('recommendations')" style="border-radius: 4px; padding: 0.7rem 1rem;">📋 Recommendations</button>
+                  <button class="report-tab" onclick="switchTab('nutrients')" style="border-radius: 4px; padding: 0.7rem 1rem;">🥗 Nutrients</button>
+                  <button class="report-tab" onclick="switchTab('findings')" style="border-radius: 4px; padding: 0.7rem 1rem;">📝 Detailed Findings</button>
                 </div>
 
-                <!-- Actions Card -->
-                <div class="summary-card">
-                  <div style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; margin-bottom: 1rem;"><i class="fas fa-download"></i> Reports & Actions</div>
-                  <button type="button" class="btn btn-primary btn-full mb-1" id="dlDoctorBtn" onclick="downloadPDF('doctor')" disabled style="border-radius: 8px; font-weight: 600;">
-                    <i class="fas fa-file-medical"></i> Download Medical Report
-                  </button>
-                  <button type="button" class="btn btn-success btn-full mb-2" id="dlPatientBtn" onclick="downloadPDF('patient')" disabled style="border-radius: 8px; font-weight: 600;">
-                    <i class="fas fa-user-injured"></i> Download Patient Report
-                  </button>
+                <!-- TAB PANELS -->
+                <div class="tab-panel active" id="tab-analysis">
+                  <div class="report-block-content" id="tabAnalysis" style="background: rgba(0,0,0,0.15); padding: 1.5rem; border-radius: 8px; font-size: 1.05rem; line-height: 1.6;">—</div>
+                </div>
+                <div class="tab-panel" id="tab-risk">
+                  <div class="report-block-content" id="tabRisk" style="background: rgba(0,0,0,0.15); padding: 1.5rem; border-radius: 8px; font-size: 1.05rem; line-height: 1.6;">—</div>
+                </div>
+                <div class="tab-panel" id="tab-recommendations">
+                  <div class="report-block-content" id="tabRecommendations" style="background: rgba(0,0,0,0.15); padding: 1.5rem; border-radius: 8px; font-size: 1.05rem; line-height: 1.6;">—</div>
+                </div>
+                <div class="tab-panel" id="tab-nutrients">
+                  <div class="report-block-content mb-2" id="nutrientDesc" style="margin-bottom: 1.5rem; padding: 1.2rem; background: rgba(27,94,32,0.1); border-radius: 8px; border: 1px solid rgba(76,175,147,0.2);"></div>
+                  <div class="nutrients-grid" id="nutrientCards"></div>
                   <div class="divider"></div>
-                  <button type="button" class="btn btn-secondary btn-full" onclick="resetForm()" style="border-radius: 8px;">
-                    <i class="fas fa-arrow-left"></i> Back to Analysis
-                  </button>
+                  <div class="report-block-content" id="tabNutrientsRaw" style="font-size:0.85rem; color: var(--text-muted);"></div>
                 </div>
-                
-              </div> <!-- /Left Col -->
+                <div class="tab-panel" id="tab-findings">
+                  <div class="report-block-content" id="tabFindings" style="background: rgba(0,0,0,0.15); padding: 1.5rem; border-radius: 8px; font-size: 1.05rem; line-height: 1.6;">—</div>
+                </div>
 
-              <!-- RIGHT COLUMN: Visualizations & Findings -->
-              <div class="results-col">
-                
-                <!-- Ultrasound Visualizations -->
-                <div class="viz-dashboard-card">
-                  <div style="font-size: 0.85rem; color: var(--teal-400); font-weight: 600; text-transform: uppercase; margin-bottom: 1rem;"><i class="fas fa-eye"></i> Ultrasound Preview</div>
-                  
-                  <!-- Enhanced Image -->
-                  <div id="enhancedImageSection" class="hidden" style="margin-bottom: 1.5rem;">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
-                      <div>
-                        <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; text-align: center; margin-bottom: 0.3rem;">Original Upload</div>
-                        <img id="resultOriginalImg" src="" alt="Original ultrasound" style="width:100%; border-radius:6px; border:1px solid rgba(255,255,255,0.1);" />
+                <!-- BOTTOM: Download Section -->
+                <div style="margin-top: 3rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem;">
+                  <div style="max-width: 600px; margin: 0 auto; text-align: center;">
+                    <div class="diag-card" style="margin-bottom: 2rem; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); padding: 2rem; border-radius: 12px;">
+                      <div class="diag-label" style="font-size: 1.1rem; margin-bottom: 0.8rem; letter-spacing: 1px; color: var(--text-secondary);">FINAL PRIMARY DIAGNOSIS</div>
+                      <div class="diag-value" id="diagLabel" style="font-size: 2.2rem; color: var(--cyan-400); margin-bottom: 1.5rem; font-weight: 700;">—</div>
+                      <div class="confidence-track" style="margin-top: 1rem; height: 12px; background: rgba(255,255,255,0.05); border-radius: 6px; overflow: hidden;">
+                        <div class="confidence-fill" id="confBar" style="height: 100%; width: 0%; transition: width 1s ease;"></div>
                       </div>
-                      <div>
-                        <div style="font-size: 0.65rem; color: var(--cyan-400); text-transform: uppercase; text-align: center; margin-bottom: 0.3rem;">AI-Enhanced</div>
-                        <img id="resultEnhancedImg" src="" alt="Enhanced ultrasound" style="width:100%; border-radius:6px; border:1px solid rgba(0,180,216,0.4);" />
-                      </div>
+                      <div class="conf-text" style="font-size: 1.1rem; margin-top: 1rem;">AI Confidence Score: <strong id="confValue" style="color: var(--teal-400);">—</strong></div>
                     </div>
-                  </div>
+                    
+                    <div class="prob-section" style="margin-bottom: 2rem; text-align: left;">
+                      <div class="report-block-title" style="border: none; margin-bottom: 1rem;"><i class="fas fa-chart-bar"></i> Risk Distribution Profile</div>
+                      <div id="probBars"></div>
+                    </div>
 
-                  <!-- Grad-CAM Viz -->
-                  <div id="vizSection" class="hidden">
-                    <div class="divider"></div>
-                    <div style="font-size: 0.85rem; color: var(--teal-400); font-weight: 600; text-transform: uppercase; margin-bottom: 1rem;"><i class="fas fa-brain"></i> AI Analysis Visualization</div>
-                    <div class="alert alert-warning" style="margin-bottom: 1rem; padding: 0.6rem; font-size: 0.75rem;">
-                      <span class="alert-icon">⚠️</span>
-                      <span>These visualizations highlight regions of model focus and are NOT actual photographs.</span>
+                    <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+                      <button type="button" class="btn btn-primary btn-full" id="dlDoctorBtn" onclick="downloadPDF('doctor')" disabled style="border-radius: 8px; font-weight: 600; padding: 1.2rem; font-size: 1.1rem;">
+                        <i class="fas fa-file-medical"></i> Download Clinical Medical Report
+                      </button>
+                      <button type="button" class="btn btn-success btn-full" id="dlPatientBtn" onclick="downloadPDF('patient')" disabled style="border-radius: 8px; font-weight: 600; padding: 1.2rem; font-size: 1.1rem;">
+                        <i class="fas fa-user-injured"></i> Download Patient-Friendly Report
+                      </button>
                     </div>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
-                      <div>
-                        <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; text-align: center; margin-bottom: 0.3rem;">Original Image</div>
-                        <img id="vizOriginal" src="" alt="Original ultrasound" style="width:100%; border-radius:6px; border:1px solid rgba(255,255,255,0.1);" />
-                      </div>
-                      <div>
-                        <div style="font-size: 0.65rem; color: #ff5252; text-transform: uppercase; text-align: center; margin-bottom: 0.3rem;">Model Attention Map</div>
-                        <img id="vizGradcam" src="" alt="Grad-CAM heatmap" style="width:100%; border-radius:6px; border:1px solid rgba(255,82,82,0.4);" />
-                      </div>
-                    </div>
+                    
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()" style="border-radius: 30px; padding: 0.8rem 2rem;">
+                      <i class="fas fa-undo"></i> Analyze Another Image
+                    </button>
                   </div>
                 </div>
 
-                <!-- Analysis Findings Tabs -->
-                <div class="findings-card">
-                  <div style="font-size: 0.85rem; color: var(--cyan-400); font-weight: 600; text-transform: uppercase; margin-bottom: 1rem;"><i class="fas fa-file-alt"></i> Analysis Findings</div>
-                  
-                  <div class="report-tabs" id="reportTabs" style="display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 1rem; border: none;">
-                    <button class="report-tab active" onclick="switchTab('findings')" style="border-radius: 4px; padding: 0.5rem 0.8rem;">🔍 Findings</button>
-                    <button class="report-tab" onclick="switchTab('analysis')" style="border-radius: 4px; padding: 0.5rem 0.8rem;">👶 Condition</button>
-                    <button class="report-tab" onclick="switchTab('risk')" style="border-radius: 4px; padding: 0.5rem 0.8rem;">⚠️ Risk</button>
-                    <button class="report-tab" onclick="switchTab('recommendations')" style="border-radius: 4px; padding: 0.5rem 0.8rem;">📋 Recommendations</button>
-                    <button class="report-tab" onclick="switchTab('nutrients')" style="border-radius: 4px; padding: 0.5rem 0.8rem;">🥗 Nutrients</button>
-                    <button class="report-tab" onclick="switchTab('full')" style="border-radius: 4px; padding: 0.5rem 0.8rem;">📄 Full Report</button>
-                  </div>
-
-                  <div class="tab-panel active" id="tab-findings">
-                    <div class="report-block-content" id="tabFindings" style="background: rgba(0,0,0,0.15); padding: 1rem; border-radius: 8px;">—</div>
-                  </div>
-                  <div class="tab-panel" id="tab-analysis">
-                    <div class="report-block-content" id="tabAnalysis" style="background: rgba(0,0,0,0.15); padding: 1rem; border-radius: 8px;">—</div>
-                  </div>
-                  <div class="tab-panel" id="tab-risk">
-                    <div class="report-block-content" id="tabRisk" style="background: rgba(0,0,0,0.15); padding: 1rem; border-radius: 8px;">—</div>
-                  </div>
-                  <div class="tab-panel" id="tab-recommendations">
-                    <div class="report-block-content" id="tabRecommendations" style="background: rgba(0,0,0,0.15); padding: 1rem; border-radius: 8px;">—</div>
-                  </div>
-                  <div class="tab-panel" id="tab-nutrients">
-                    <div class="report-block-content mb-2" id="nutrientDesc" style="margin-bottom: 1rem; padding: 1rem; background: rgba(27,94,32,0.1); border-radius: 8px; border: 1px solid rgba(76,175,147,0.2);"></div>
-                    <div class="nutrients-grid" id="nutrientCards"></div>
-                    <div class="divider"></div>
-                    <div class="report-block-content" id="tabNutrientsRaw" style="font-size:0.78rem; color: var(--text-muted);"></div>
-                  </div>
-                  <div class="tab-panel" id="tab-full">
-                    <div class="report-block-content" id="tabFullReport" style="background: #000; padding: 1rem; border-radius: 8px; font-size: 0.78rem; font-family: monospace; color: #a5d6a7; overflow-x: auto;"></div>
-                  </div>
-
-                </div>
-
-              </div> <!-- /Right Col -->
-              
-            </div> <!-- /Dashboard Grid -->
+              </div>
+            </div>
           </div>
 
         </main>
@@ -2633,7 +2592,7 @@
 
       // Patient info banner
       document.getElementById('patientInfoText').innerHTML =
-        `Patient: <strong>${d.patient_name}</strong> | Phone: <strong>${d.patient_phone}</strong> | Report ID: <strong>${d.report.report_id}</strong>`;
+        `Patient: <strong>${d.patient_name}</strong> | Phone: <strong>${d.patient_phone}</strong> | Report ID: <strong>${d.report.structured?.report_id || 'N/A'}</strong>`;
 
       // Diagnosis label & confidence — use model risk level from backend
       const riskLevel = pred.risk_level || pred.primary_diagnosis;
@@ -2641,23 +2600,7 @@
       document.getElementById('confBar').style.width = pred.confidence_percentage + '%';
       document.getElementById('confValue').textContent = pred.confidence_percentage.toFixed(1) + '%';
 
-      // Risk badge — driven by backend model prediction
-      let riskClass = 'risk-low', riskText = '✅ LOW RISK', riskRec = 'Continue routine prenatal care. Follow-up in 4-6 weeks.';
-      const riskKey = (pred.risk_level || '').toLowerCase();
-
-      if (riskKey.includes('high')) {
-        riskClass = 'risk-high'; riskText = '🔴 HIGH RISK';
-        riskRec = 'Immediate specialist consultation. Intensive fetal monitoring required.';
-      } else if (riskKey.includes('moderate')) {
-        riskClass = 'risk-moderate'; riskText = '⚠️ MODERATE RISK';
-        riskRec = 'Close monitoring recommended. Follow-up ultrasound and growth assessment advised.';
-      } else {
-        riskClass = 'risk-low'; riskText = '✅ LOW RISK';
-        riskRec = 'Continue routine prenatal care. Follow-up in 4-6 weeks.';
-      }
-
-      document.getElementById('riskBadgeWrap').innerHTML = `<span class="risk-badge ${riskClass}">${riskText}</span>`;
-      document.getElementById('riskRec').textContent = riskRec;
+      // Risk badge logic removed because it was merged into diagLabel in the new UI
 
       // Probability bars — prefer risk_probabilities from U-Net model
       const probContainer = document.getElementById('probBars');
@@ -2673,34 +2616,50 @@
           </div>`;
       });
 
-      // Report tabs
-      const sections = d.report.sections;
-      document.getElementById('tabFindings').textContent = sections.findings || '—';
-      document.getElementById('tabAnalysis').textContent = sections.condition_analysis || '—';
-      document.getElementById('tabRisk').textContent = sections.risk_assessment || '—';
-      document.getElementById('tabRecommendations').textContent = sections.recommendations || '—';
-      document.getElementById('tabFullReport').textContent = d.report.full_text || '—';
+      // Report tabs (RAG Content Binding)
+      const struct = d.report.structured || {};
+      
+      const tFindings = document.getElementById('tabFindings');
+      if (tFindings) {
+        tFindings.style.whiteSpace = 'pre-wrap';
+        tFindings.textContent = struct.section_3_findings?.content || 'Data unavailable';
+      }
+      
+      const tAnalysis = document.getElementById('tabAnalysis');
+      if (tAnalysis) {
+        tAnalysis.style.whiteSpace = 'pre-wrap';
+        tAnalysis.textContent = struct.section_4_fetal_condition_analysis?.content || 'Data unavailable';
+      }
+      
+      const tRisk = document.getElementById('tabRisk');
+      if (tRisk) {
+        tRisk.style.whiteSpace = 'pre-wrap';
+        tRisk.textContent = struct.section_6_risk_assessment?.content || 'Data unavailable';
+      }
+      
+      const tRec = document.getElementById('tabRecommendations');
+      if (tRec) {
+        tRec.style.whiteSpace = 'pre-wrap';
+        tRec.textContent = struct.section_8_recommendations?.content || 'Data unavailable';
+      }
 
       // Nutrients
       buildNutrientCards(d.report.structured);
 
-      // Enhanced image — show at top of results (server-enhanced version)
-      const enhancedPath = d.visualizations.enhanced_image_path;
-      const resultEnhSection = document.getElementById('enhancedImageSection');
+      // Set image sources for the new horizontal tabs
       const getBaseUrl = () => window.location.port === '3000' ? `http://${window.location.hostname}:5000` : '';
-      if (enhancedPath) {
-        document.getElementById('resultOriginalImg').src = getBaseUrl() + d.image_path;
-        document.getElementById('resultEnhancedImg').src = getBaseUrl() + enhancedPath;
-        resultEnhSection.classList.remove('hidden');
-      } else {
-        resultEnhSection.classList.add('hidden');
-      }
-
-      // Grad-CAM Visualizations
-      if (d.visualizations.available) {
-        document.getElementById('vizSection').classList.remove('hidden');
-        document.getElementById('vizOriginal').src = getBaseUrl() + d.image_path;
-        document.getElementById('vizGradcam').src = getBaseUrl() + d.visualizations.gradcam_path;
+      
+      const origImgEl = document.getElementById('vizOrigImage');
+      if (origImgEl) origImgEl.src = getBaseUrl() + d.image_path;
+      
+      if (d.visualizations && d.visualizations.available) {
+        const gradcamImgEl = document.getElementById('vizGradcamImage');
+        if (gradcamImgEl) gradcamImgEl.src = getBaseUrl() + d.visualizations.gradcam_path;
+        
+        const segmentedImgEl = document.getElementById('vizSegmentedImage');
+        if (segmentedImgEl && d.visualizations.segmentation_path) {
+          segmentedImgEl.src = getBaseUrl() + d.visualizations.segmentation_path;
+        }
       }
 
       // PDF buttons
@@ -2826,7 +2785,14 @@
       document.getElementById('progressCard').classList.add('hidden');
       document.getElementById('resultsCard').classList.add('hidden');
       document.getElementById('errorCard').classList.add('hidden');
-      document.getElementById('vizSection').classList.add('hidden');
+      const vizSec = document.getElementById('vizSection');
+      if (vizSec) vizSec.classList.add('hidden');
+      const origImg = document.getElementById('vizOrigImage');
+      if (origImg) origImg.src = '';
+      const gcamImg = document.getElementById('vizGradcamImage');
+      if (gcamImg) gcamImg.src = '';
+      const segImg = document.getElementById('vizSegmentedImage');
+      if (segImg) segImg.src = '';
       document.getElementById('dlDoctorBtn').disabled = true;
       document.getElementById('dlPatientBtn').disabled = true;
       hideUploadError();
