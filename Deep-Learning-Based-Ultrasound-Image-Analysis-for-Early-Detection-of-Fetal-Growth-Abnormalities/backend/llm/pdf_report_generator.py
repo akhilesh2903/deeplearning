@@ -137,6 +137,10 @@ class PDFReportGenerator:
         patient_phone = diagnosis_data.get('patient_phone', 'N/A')
         report_id = diagnosis_data.get('report_id', 'N/A')
         timestamp = diagnosis_data.get('timestamp', datetime.now().isoformat())
+        pregnancy_month = diagnosis_data.get('pregnancy_month', 'Not Specified')
+        biometry = diagnosis_data.get('biometry') or {}
+        month_specified = biometry.get('month_specified', False) if biometry else (pregnancy_month and str(pregnancy_month) != 'Not Specified')
+        overall_status = biometry.get('overall_status') or diagnosis_data.get('fetal_growth_status', 'N/A')
 
         try:
             dt = datetime.fromisoformat(timestamp)
@@ -144,21 +148,154 @@ class PDFReportGenerator:
         except Exception:
             formatted_date = timestamp
 
+        month_display = str(pregnancy_month) if (month_specified and str(pregnancy_month) != 'Not Specified') else "Not Specified"
+
         data = [
             ['Patient Name:', patient_name, 'Report ID:', report_id],
-            ['Contact Phone:', patient_phone, 'Report Date:', formatted_date],
+            ['Contact Phone:', patient_phone, 'Analysis Date:', formatted_date],
+            ['Selected Month:', month_display, 'Growth Status:', str(overall_status)],
         ]
 
-        table = Table(data, colWidths=[1.2 * inch, 2.5 * inch, 1.2 * inch, 2.5 * inch])
+        table = Table(data, colWidths=[1.3 * inch, 2.4 * inch, 1.3 * inch, 2.3 * inch])
         table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#e3f2fd')),
             ('BACKGROUND', (2, 0), (2, -1), colors.HexColor('#e3f2fd')),
             ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
             ('FONTNAME', (2, 0), (2, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('PADDING', (0, 0), (-1, -1), 6),
+            ('FONTSIZE', (0, 0), (-1, -1), 8.5),
+            ('PADDING', (0, 0), (-1, -1), 5),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#90caf9')),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ]))
+        return table
+
+    def _build_growth_status_banner(self, diagnosis_data):
+        """Build a prominent NORMAL / ABNORMAL status banner with explanation."""
+        biometry = diagnosis_data.get('biometry') or {}
+        overall_status = biometry.get('overall_status') or diagnosis_data.get('fetal_growth_status', 'NORMAL')
+        month_specified = biometry.get('month_specified', False) if biometry else False
+        is_normal = (overall_status == 'NORMAL')
+
+        month_str = diagnosis_data.get('pregnancy_month', 'Not Specified')
+        explanation = biometry.get('explanation', '')
+
+        bg_color = colors.HexColor('#e8f5e9') if is_normal else colors.HexColor('#ffebee')
+        border_color = colors.HexColor('#2e7d32') if is_normal else colors.HexColor('#c62828')
+        title_color = '#1b5e20' if is_normal else '#b71c1c'
+        
+        if month_specified:
+            status_text = f"FETAL GROWTH STATUS: {overall_status}"
+            ref_text = f"<b>Reference Gestational Age:</b> {month_str} (User Reference Month)"
+        else:
+            status_text = f"FETAL GROWTH STATUS: {overall_status} (AI Pattern Assessment)"
+            ref_text = "<b>Reference Gestational Age:</b> Not Specified (Deep Learning Scan Assessment)"
+
+        icon = "[✓]" if is_normal else "[!]"
+
+        header_para = Paragraph(f"<font size=12 color='{title_color}'><b>{icon} {status_text}</b></font>", self.styles['CustomSubHeader'])
+        ref_para = Paragraph(ref_text, self.styles['CustomBody'])
+        exp_para = Paragraph(f"<b>Clinical Summary:</b> {explanation}", self.styles['CustomBody'])
+
+        cell_flowables = [header_para, ref_para, exp_para]
+        banner_table = Table([[cell_flowables]], colWidths=[7.3 * inch])
+        banner_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), bg_color),
+            ('BOX', (0, 0), (-1, -1), 1.5, border_color),
+            ('PADDING', (0, 0), (-1, -1), 7),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ]))
+        return banner_table
+
+    def _build_biometry_table(self, diagnosis_data):
+        """
+        Build the Fetal Measurement Analysis Table:
+        Adapts headers and rows based on whether month was specified.
+        """
+        biometry = diagnosis_data.get('biometry') or {}
+        table_rows = biometry.get('table', [])
+        month_specified = biometry.get('month_specified', False) if biometry else False
+        month_str = diagnosis_data.get('pregnancy_month', 'Not Specified')
+
+        header_style = ParagraphStyle(
+            'BioHeader',
+            parent=self.styles['CustomBody'],
+            textColor=colors.white,
+            fontName='Helvetica-Bold',
+            fontSize=8.5,
+            alignment=TA_LEFT
+        )
+
+        exp_header = f"<b>Expected Range ({month_str})</b>" if month_specified else "<b>Expected Reference Range</b>"
+        status_header = "<b>Status</b>" if month_specified else "<b>Measurement Status</b>"
+
+        data = [
+            [
+                Paragraph("<b>Parameter</b>", header_style),
+                Paragraph(exp_header, header_style),
+                Paragraph("<b>Obtained from Ultrasound</b>", header_style),
+                Paragraph(status_header, header_style),
+            ]
+        ]
+
+        if not table_rows:
+            data.append([
+                Paragraph("<b>Femur Length (FL)</b>", self.styles['CustomBody']),
+                Paragraph("Reference pending", self.styles['CustomBody']),
+                Paragraph("Pending", self.styles['CustomBody']),
+                Paragraph("N/A", self.styles['CustomBody']),
+            ])
+            data.append([
+                Paragraph("<b>Head Circumference (HC)</b>", self.styles['CustomBody']),
+                Paragraph("Reference pending", self.styles['CustomBody']),
+                Paragraph("Pending", self.styles['CustomBody']),
+                Paragraph("N/A", self.styles['CustomBody']),
+            ])
+            data.append([
+                Paragraph("<b>Biparietal Diameter (BPD)</b>", self.styles['CustomBody']),
+                Paragraph("Reference pending", self.styles['CustomBody']),
+                Paragraph("Pending", self.styles['CustomBody']),
+                Paragraph("N/A", self.styles['CustomBody']),
+            ])
+        else:
+            for row in table_rows:
+                param = row.get('parameter', '')
+                exp = row.get('expected_range', '')
+                obt = row.get('obtained', '')
+                st = row.get('status', 'Normal')
+
+                if not month_specified:
+                    st_cell = Paragraph(
+                        "<font color='#0077b6'><b>• Measured</b></font><br/><font size=7 color='#666'>Scan ROI Extracted</font>",
+                        self.styles['CustomBody']
+                    )
+                elif st == 'Normal':
+                    st_cell = Paragraph(
+                        "<font color='#2e7d32'><b>✓ Normal</b></font><br/><font size=7 color='#4caf50'>Within Expected Range</font>",
+                        self.styles['CustomBody']
+                    )
+                else:
+                    diff = row.get('diff', '')
+                    diff_txt = f"<br/><font size=7 color='#c62828'>{diff}</font>" if diff else ""
+                    st_cell = Paragraph(
+                        f"<font color='#c62828'><b>⚠ Abnormal</b></font>{diff_txt}",
+                        self.styles['CustomBody']
+                    )
+
+                data.append([
+                    Paragraph(f"<b>{param}</b>", self.styles['CustomBody']),
+                    Paragraph(exp, self.styles['CustomBody']),
+                    Paragraph(f"<b>{obt}</b>", self.styles['CustomBody']),
+                    st_cell
+                ])
+
+        table = Table(data, colWidths=[2.1 * inch, 2.0 * inch, 1.8 * inch, 1.4 * inch])
+        table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0d47a1')),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('PADDING', (0, 0), (-1, -1), 5),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f5f9ff')]),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#bbdefb')),
         ]))
         return table
 
@@ -192,7 +329,7 @@ class PDFReportGenerator:
         ]))
         return table
 
-    def generate_doctor_report(self, diagnosis_data, image_path, gradcam_path, output_pdf_path):
+    def generate_doctor_report(self, diagnosis_data, image_path, gradcam_path, segmentation_path, output_pdf_path):
         """
         Generate professional medical report for doctors.
 
@@ -232,6 +369,15 @@ class PDFReportGenerator:
             # ── PATIENT INFO TABLE ────────────────────────────────────────────
             story.append(Paragraph("PATIENT INFORMATION", self.styles['CustomSubHeader']))
             story.append(self._build_patient_info_table(diagnosis_data))
+            story.append(Spacer(1, 0.12 * inch))
+
+            # ── FETAL GROWTH STATUS BANNER ───────────────────────────────────
+            story.append(self._build_growth_status_banner(diagnosis_data))
+            story.append(Spacer(1, 0.12 * inch))
+
+            # ── FETAL MEASUREMENT ANALYSIS TABLE ─────────────────────────────
+            story.append(Paragraph("📊 FETAL MEASUREMENT ANALYSIS TABLE", self.styles['CustomSubHeader']))
+            story.append(self._build_biometry_table(diagnosis_data))
             story.append(Spacer(1, 0.15 * inch))
 
             # ── CLINICAL FINDINGS ─────────────────────────────────────────────
@@ -290,7 +436,14 @@ class PDFReportGenerator:
                 tmp_path = self._process_image_for_pdf(gradcam_path, max_size_inches=2.3)
                 if tmp_path:
                     images_row.append(Image(tmp_path, width=2.3 * inch, height=2.0 * inch))
-                    labels_row.append(Paragraph('<b>Model Attention Map</b><br/><small>(Grad-CAM Heatmap)</small>', self.styles['Normal']))
+                    labels_row.append(Paragraph('<b>Grad-CAM Attention</b><br/><small>(Model Focus Area)</small>', self.styles['Normal']))
+                    temp_files.append(tmp_path)
+
+            if segmentation_path and Path(str(segmentation_path)).exists():
+                tmp_path = self._process_image_for_pdf(segmentation_path, max_size_inches=2.3)
+                if tmp_path:
+                    images_row.append(Image(tmp_path, width=2.3 * inch, height=2.0 * inch))
+                    labels_row.append(Paragraph('<b>Segmented Image</b><br/><small>(Biometric Anatomy ROI)</small>', self.styles['Normal']))
                     temp_files.append(tmp_path)
 
             if images_row:
@@ -384,7 +537,7 @@ class PDFReportGenerator:
             traceback.print_exc()
             return False
 
-    def generate_patient_report(self, diagnosis_data, image_path, gradcam_path, output_pdf_path):
+    def generate_patient_report(self, diagnosis_data, image_path, gradcam_path, segmentation_path, output_pdf_path):
         """
         Generate patient/family-friendly report with nutrients.
 
@@ -477,19 +630,55 @@ class PDFReportGenerator:
             story.append(Paragraph(confidence_text, self.styles['PatientFriendly']))
             story.append(Spacer(1, 0.1 * inch))
 
+            # ── FETAL GROWTH STATUS BANNER & MEASUREMENTS ─────────────────────
+            story.append(self._build_growth_status_banner(diagnosis_data))
+            story.append(Spacer(1, 0.1 * inch))
+            story.append(Paragraph("📊 Fetal Measurement Analysis", self.styles['CustomSubHeader']))
+            story.append(self._build_biometry_table(diagnosis_data))
+            story.append(Spacer(1, 0.12 * inch))
+
             # ── ULTRASOUND IMAGE ──────────────────────────────────────────────
             story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#90caf9')))
             story.append(Paragraph("🖼️ Your Ultrasound Image:", self.styles['CustomSubHeader']))
 
+            images_row = []
+            labels_row = []
             temp_files = []
 
             if image_path and Path(str(image_path)).exists():
-                tmp_path = self._process_image_for_pdf(image_path, max_size_inches=2.5)
+                tmp_path = self._process_image_for_pdf(image_path, max_size_inches=2.3)
                 if tmp_path:
-                    story.append(Spacer(1, 0.05 * inch))
-                    img = Image(tmp_path, width=2.5 * inch, height=2.2 * inch)
-                    story.append(Table([[img]], colWidths=[7.4 * inch]))
+                    images_row.append(Image(tmp_path, width=2.3 * inch, height=2.0 * inch))
+                    labels_row.append(Paragraph('<div align="center"><b>Original Ultrasound</b></div>', self.styles['Normal']))
                     temp_files.append(tmp_path)
+
+            if gradcam_path and Path(str(gradcam_path)).exists():
+                tmp_path = self._process_image_for_pdf(gradcam_path, max_size_inches=2.3)
+                if tmp_path:
+                    images_row.append(Image(tmp_path, width=2.3 * inch, height=2.0 * inch))
+                    labels_row.append(Paragraph('<div align="center"><b>AI Heatmap</b></div>', self.styles['Normal']))
+                    temp_files.append(tmp_path)
+
+            if segmentation_path and Path(str(segmentation_path)).exists():
+                tmp_path = self._process_image_for_pdf(segmentation_path, max_size_inches=2.3)
+                if tmp_path:
+                    images_row.append(Image(tmp_path, width=2.3 * inch, height=2.0 * inch))
+                    labels_row.append(Paragraph('<div align="center"><b>Segmented Region</b></div>', self.styles['Normal']))
+                    temp_files.append(tmp_path)
+
+            if images_row:
+                num_cols = len(images_row)
+                col_w = 7.4 / num_cols * inch
+                img_table = Table([images_row, labels_row], colWidths=[col_w] * num_cols)
+                img_table.setStyle(TableStyle([
+                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('PADDING', (0, 0), (-1, -1), 6),
+                    ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#90caf9')),
+                    ('BACKGROUND', (0, 1), (-1, 1), colors.HexColor('#e8eaf6')),
+                ]))
+                story.append(img_table)
+                story.append(Spacer(1, 0.05 * inch))
 
             story.append(Paragraph(
                 "⚠️ Note: This is a processed black-and-white analysis image. "

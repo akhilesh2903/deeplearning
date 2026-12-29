@@ -235,6 +235,7 @@ class FetalUltrasoundUNet:
 
     def predict(self, image_path):
         try:
+            image_path = Path(image_path)
             image = Image.open(image_path).convert("RGB")
             image_tensor = self.transform(image).unsqueeze(0).to(self.device)
 

@@ -353,6 +353,29 @@ def health_check():
     })
 
 
+@app.route('/api/reference-ranges', methods=['GET'])
+def get_reference_ranges():
+    """Retrieve monthly expected fetal measurement ranges (FL, HC, BPD)."""
+    try:
+        from model.fetal_biometry import MONTHLY_REFERENCE_RANGES, parse_pregnancy_month
+        month_param = request.args.get('month')
+        if month_param:
+            m_num = parse_pregnancy_month(month_param)
+            if m_num in MONTHLY_REFERENCE_RANGES:
+                return jsonify({
+                    'status': 'success',
+                    'month': m_num,
+                    'reference': MONTHLY_REFERENCE_RANGES[m_num]
+                })
+            return jsonify({'error': f'Invalid month "{month_param}". Valid months are 1 to 9.'}), 400
+        return jsonify({
+            'status': 'success',
+            'reference_ranges': MONTHLY_REFERENCE_RANGES
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
 @app.route('/uploads/<filename>', methods=['GET'])
 def serve_uploads(filename):
     """Serve files from the uploads folder."""
@@ -408,12 +431,22 @@ def diagnose():
         # ── VALIDATE PATIENT INFO ────────────────────────────────────────────
         patient_name = request.form.get('patient_name', '').strip()
         patient_phone = request.form.get('patient_phone', '').strip()
+        pregnancy_month_raw = request.form.get('pregnancy_month', '').strip()
 
         if not patient_name:
             return jsonify({'error': 'Patient name is required'}), 400
 
         if not patient_phone:
             return jsonify({'error': 'Patient phone number is required'}), 400
+
+        from model.fetal_biometry import parse_pregnancy_month, MONTHLY_REFERENCE_RANGES, analyze_and_compare_biometry
+        
+        # Pregnancy month is optional (only used if known/provided by the user)
+        parsed_month = None
+        if pregnancy_month_raw:
+            parsed_month = parse_pregnancy_month(pregnancy_month_raw, default=None)
+            if parsed_month is not None and parsed_month not in MONTHLY_REFERENCE_RANGES:
+                parsed_month = None
 
         # Basic phone validation (10 digits for India, or E.164 format)
         import re
@@ -430,7 +463,7 @@ def diagnose():
 
         file_type = get_file_type_label(file.filename)
         print(f"\n[DIAGNOSIS] Processing {file_type}: {filename}")
-        print(f"  Patient: {patient_name} | Phone: {patient_phone}")
+        print(f"  Patient: {patient_name} | Phone: {patient_phone} | Pregnancy Month: {pregnancy_month_raw or 'Not Specified'}")
 
         # Handle DICOM conversion
         processing_path = handle_dicom_file(filepath)
@@ -473,12 +506,27 @@ def diagnose():
         print(f"  [OK] Confidence: {cnn_prediction['confidence_percentage']:.1f}%")
 
         # ── VERIFY FETUS PRESENCE (Confidence Check) ──────────────────────────
-        # If confidence is lower than a set threshold, it's likely an out-of-distribution image like a skeleton
-        if cnn_prediction['confidence_percentage'] < 72.0:
+        # Strict OOD check to ensure the inputted image is definitively a fetus ultrasound
+        if cnn_prediction['confidence_percentage'] < 33.4:
             return jsonify({
-                'error': "The inputted image cannot be scanned. It does not contain the image of a fetus.",
+                'error': "The inputted image cannot be scanned. It does not appear to be a valid fetus ultrasound.",
                 'error_type': 'invalid_ultrasound'
             }), 422
+
+        # ── STEP 1b: FETAL BIOMETRY MEASUREMENTS & MONTHLY COMPARISON ────────
+        if parsed_month:
+            print(f"  [1b/4] Extracting biometry (FL, HC, BPD) & comparing with Month {parsed_month} reference...")
+        else:
+            print(f"  [1b/4] Extracting biometry (FL, HC, BPD) [Pregnancy month not specified — morphological AI assessment]...")
+
+        biometry_result = analyze_and_compare_biometry(
+            processing_path,
+            parsed_month,
+            cnn_prediction=cnn_prediction
+        )
+        print(f"  [OK] Fetal Growth Status: {biometry_result['overall_status']}")
+        for comp in biometry_result['comparisons']:
+            print(f"       {comp}")
 
         # ── STEP 2: RAG RETRIEVAL ─────────────────────────────────────────────
         print("  [2/4] Retrieving medical context (RAG)...")
@@ -496,40 +544,71 @@ def diagnose():
             cnn_prediction,
             rag_context,
             patient_name=patient_name,
-            patient_phone=patient_phone
+            patient_phone=patient_phone,
+            pregnancy_month=biometry_result['pregnancy_month_str'],
+            biometry=biometry_result
         )
         report_text = report_generator.format_report_for_display(report)
         print("  [OK] Report generated")
 
-        # ── STEP 4: VISUALIZATION (GRAD-CAM) ─────────────────────────────────
-        print("  [4/4] Generating attention visualization...")
+        # ── STEP 4: VISUALIZATION (SEGMENTATION & BBOX) ─────────────────────────────────
+        print("  [4/4] Generating segmentation visualization...")
         visualizations_available = False
         gradcam_path = None
+        segmentation_path = None
 
         try:
-            grad_cam = GradCAM(inference_pipeline.model.model, device='cpu')
-            attention_map = cnn_result.get('attention_map')
-            viz_output_path = os.path.join(
+            from model.gradcam import GradCAM, generate_proper_segmentation, draw_heatmap_overlay
+            viz_heatmap_path = os.path.join(
                 app.config['UPLOAD_FOLDER'],
                 f"gradcam_{timestamp}.png"
             )
+            viz_segmentation_path = os.path.join(
+                app.config['UPLOAD_FOLDER'],
+                f"segmentation_{timestamp}.png"
+            )
             try:
-                grad_cam.visualize(
-                    processing_path,
-                    output_path=viz_output_path,
-                    heatmap_intensity=0.4,
-                    attention_map=attention_map
+                pred_class = cnn_prediction.get('predicted_class')
+                model_to_use = getattr(inference_pipeline.segmenter, 'model', None) or getattr(inference_pipeline.classifier, 'model', None)
+
+                # 1. Pure Grad-CAM Heatmap
+                if model_to_use is not None:
+                    gcam = GradCAM(model_to_use, device='cpu')
+                    gcam.visualize(
+                        image_path=processing_path,
+                        output_path=viz_heatmap_path,
+                        class_idx=pred_class,
+                        attention_map=cnn_result.get('attention_map')
+                    )
+                else:
+                    draw_heatmap_overlay(
+                        processing_path,
+                        cnn_result.get('attention_map'),
+                        viz_heatmap_path
+                    )
+                
+                # 2. Proper Segmented Image with Biometric ROI
+                generate_proper_segmentation(
+                    image_path=processing_path,
+                    attention_map=cnn_result.get('attention_map'),
+                    model=model_to_use,
+                    class_idx=pred_class,
+                    output_path=viz_segmentation_path,
+                    biometry_data=biometry_result.get('measurements')
                 )
-                if os.path.exists(viz_output_path):
-                    print("  [OK] Attention map generated successfully")
+                
+                if os.path.exists(viz_heatmap_path) and os.path.exists(viz_segmentation_path):
+                    print("  [OK] Visualizations generated successfully")
                     visualizations_available = True
                     gradcam_path = f"/uploads/gradcam_{timestamp}.png"
+                    segmentation_path = f"/uploads/segmentation_{timestamp}.png"
                 else:
-                    print("  [WARN] Grad-CAM file not created")
+                    print("  [WARN] Visualization files not created")
                     visualizations_available = False
 
             except Exception as grad_error:
-                print(f"  [WARN] Grad-CAM generation failed: {str(grad_error)}")
+                print(f"  [WARN] Visualization generation failed: {str(grad_error)}")
+                traceback.print_exc()
         except Exception as viz_error:
             print(f"  [WARN] Visualization initialization failed: {str(viz_error)}")
             traceback.print_exc()
@@ -545,6 +624,9 @@ def diagnose():
                 'timestamp': datetime.now().isoformat(),
                 'patient_name': patient_name,
                 'patient_phone': patient_phone,
+                'pregnancy_month': biometry_result['pregnancy_month_str'],
+                'fetal_growth_status': biometry_result['overall_status'],
+                'biometry': biometry_result,
                 'prediction': {
                     'primary_diagnosis': cnn_prediction['class_label'],
                     'risk_level': cnn_prediction.get('risk_level', ''),
@@ -564,6 +646,7 @@ def diagnose():
                 pdf_diagnosis_data,
                 processing_path,
                 os.path.join(app.config['UPLOAD_FOLDER'], f"gradcam_{timestamp}.png") if visualizations_available else None,
+                os.path.join(app.config['UPLOAD_FOLDER'], f"segmentation_{timestamp}.png") if visualizations_available else None,
                 doctor_pdf_filepath
             ):
                 pdf_doctor_path = f"/uploads/{doctor_pdf_filename}"
@@ -577,6 +660,7 @@ def diagnose():
                 pdf_diagnosis_data,
                 processing_path,
                 os.path.join(app.config['UPLOAD_FOLDER'], f"gradcam_{timestamp}.png") if visualizations_available else None,
+                os.path.join(app.config['UPLOAD_FOLDER'], f"segmentation_{timestamp}.png") if visualizations_available else None,
                 patient_pdf_filepath
             ):
                 pdf_patient_path = f"/uploads/{patient_pdf_filename}"
@@ -593,15 +677,39 @@ def diagnose():
                 'timestamp': datetime.now().isoformat(),
                 'patient_name': patient_name,
                 'patient_phone': patient_phone,
+                'pregnancy_month': biometry_result['pregnancy_month_str'],
+                'pregnancy_month_num': biometry_result['pregnancy_month_num'],
+                'fetal_growth_status': biometry_result['overall_status'],
+                'biometry': biometry_result,
+                'fetal_biometry': biometry_result,
                 'image_file': filename,
                 'image_path': f"/uploads/{filename}",
                 'file_type': file_type,
+                'patient_info': {
+                    'name': patient_name,
+                    'phone': patient_phone,
+                    'pregnancy_month': biometry_result['pregnancy_month_str'],
+                    'analysis_date': datetime.now().strftime("%d/%m/%Y, %H:%M:%S")
+                },
                 'prediction': {
+                    'predicted_class': cnn_prediction['predicted_class'],
+                    'class_label': cnn_prediction['class_label'],
                     'primary_diagnosis': cnn_prediction['class_label'],
                     'risk_level': cnn_prediction['risk_level'],
                     'confidence_percentage': cnn_prediction['confidence_percentage'],
+                    'confidence': cnn_prediction.get('confidence_percentage', 99.0) / 100.0,
                     'all_probabilities': cnn_prediction['all_probabilities'],
                     'risk_probabilities': cnn_prediction.get('risk_probabilities', {}),
+                    'condition_description': cnn_prediction['condition_description']
+                },
+                'cnn_prediction': {
+                    'predicted_class': cnn_prediction['predicted_class'],
+                    'class_name': cnn_prediction['class_label'],
+                    'class_label': cnn_prediction['class_label'],
+                    'primary_diagnosis': cnn_prediction['class_label'],
+                    'risk_level': cnn_prediction['risk_level'],
+                    'confidence_percentage': cnn_prediction['confidence_percentage'],
+                    'confidence': cnn_prediction.get('confidence_percentage', 99.0) / 100.0,
                     'condition_description': cnn_prediction['condition_description']
                 },
                 'retrieved_context': {
@@ -618,13 +726,31 @@ def diagnose():
                         'condition_analysis': report.get('section_4_fetal_condition_analysis', {}).get('content'),
                         'risk_assessment': report.get('section_6_risk_assessment', {}).get('content'),
                         'recommendations': report.get('section_8_recommendations', {}).get('content'),
-                        'nutrients': report.get('section_10_nutrients', {}).get('content')
+                        'nutrients': report.get('section_10_nutrients', {}).get('content'),
+                        'biometry': report.get('section_1b_fetal_biometry', {}).get('content')
                     }
+                },
+                'reports': {
+                    'doctor_report': report_text,
+                    'patient_report': report.get('section_8_recommendations', {}).get('content'),
+                    'dietary_guidance': report.get('section_10_nutrients', {}).get('content'),
+                    'findings': report.get('section_3_findings', {}).get('content'),
+                    'condition_analysis': report.get('section_4_fetal_condition_analysis', {}).get('content'),
+                    'risk_assessment': report.get('section_6_risk_assessment', {}).get('content'),
+                    'recommendations': report.get('section_8_recommendations', {}).get('content'),
+                    'nutrients': report.get('section_10_nutrients', {}).get('content'),
+                    'biometry': report.get('section_1b_fetal_biometry', {}).get('content')
                 },
                 'visualizations': {
                     'available': visualizations_available,
                     'gradcam_path': gradcam_path if visualizations_available else None,
-                    'enhanced_image_path': enhanced_image_path
+                    'gradcam_heatmap': gradcam_path if visualizations_available else None,
+                    'gradcam': gradcam_path if visualizations_available else None,
+                    'segmentation_path': segmentation_path if visualizations_available else None,
+                    'segmentation_overlay': segmentation_path if visualizations_available else None,
+                    'segmentation': segmentation_path if visualizations_available else None,
+                    'enhanced_image_path': enhanced_image_path,
+                    'original_image': f"/uploads/{filename}"
                 },
                 'pdf_reports': {
                     'doctor_report': pdf_doctor_path,

@@ -260,7 +260,7 @@ class RadiologyReportGenerator:
             }
         }
 
-    def generate_report(self, cnn_result, rag_context=None, patient_name='', patient_phone=''):
+    def generate_report(self, cnn_result, rag_context=None, patient_name='', patient_phone='', pregnancy_month='', biometry=None):
         """
         Generate comprehensive radiology report from CNN predictions and RAG context.
 
@@ -269,9 +269,11 @@ class RadiologyReportGenerator:
             rag_context (dict): Retrieved medical context from RAG module (optional)
             patient_name (str): Patient's full name
             patient_phone (str): Patient's phone number
+            pregnancy_month (str): Reference pregnancy month manually selected by user
+            biometry (dict): Biometric measurements (FL, HC, BPD) and reference comparisons
 
         Returns:
-            dict: Structured report with all sections including nutrients
+            dict: Structured report with all sections including nutrients and biometry
         """
         if rag_context is None:
             rag_context = {}
@@ -283,6 +285,8 @@ class RadiologyReportGenerator:
             'timestamp': datetime.now().isoformat(),
             'patient_name': patient_name,
             'patient_phone': patient_phone,
+            'pregnancy_month': pregnancy_month,
+            'fetal_growth_status': biometry.get('overall_status', 'NORMAL') if biometry else 'N/A',
             'section_1_patient_scan_summary': self._build_patient_summary(
                 cnn_result, patient_name, patient_phone
             ),
@@ -301,6 +305,29 @@ class RadiologyReportGenerator:
                 'version': '2.0'
             }
         }
+
+        if biometry and 'table' in biometry:
+            rows_txt = ""
+            for r in biometry['table']:
+                rows_txt += f"  • {r['parameter']:<26}: Expected [{r['expected_range']}] | Obtained: {r['obtained']} | Status: {r['status']}\n"
+            
+            comp_txt = "\n".join(f"  - {c}" for c in biometry.get('comparisons', []))
+
+            report['section_1b_fetal_biometry'] = {
+                'section_title': 'FETAL BIOMETRIC MEASUREMENT ANALYSIS (FL, HC, BPD)',
+                'content': f"""
+SELECTED PREGNANCY MONTH (REFERENCE): {pregnancy_month or 'Not Specified'}
+FETAL GROWTH STATUS: {biometry.get('overall_status', 'NORMAL')}
+
+CLINICAL INTERPRETATION:
+{biometry.get('explanation', 'Fetal biometry comparison completed.')}
+
+MEASUREMENT COMPARISON TABLE:
+{rows_txt}
+COMPARISON BREAKDOWN:
+{comp_txt}
+"""
+            }
 
         return report
 
@@ -930,15 +957,18 @@ personalised prenatal nutrition plan specific to your needs.
 ║   AI-Enhanced Diagnosis System (CNN + RAG + LLM)                            ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
-Report ID : {report.get('report_id', 'N/A')}
-Date      : {report.get('timestamp', 'N/A')}
-Patient   : {report.get('patient_name', 'N/A')}
-Phone     : {report.get('patient_phone', 'N/A')}
+Report ID      : {report.get('report_id', 'N/A')}
+Date           : {report.get('timestamp', 'N/A')}
+Patient        : {report.get('patient_name', 'N/A')}
+Phone          : {report.get('patient_phone', 'N/A')}
+Selected Month : {report.get('pregnancy_month', 'N/A')}
+Growth Status  : {report.get('fetal_growth_status', 'N/A')}
 
 """
 
         sections = [
             'section_1_patient_scan_summary',
+            'section_1b_fetal_biometry',
             'section_2_technical_details',
             'section_3_findings',
             'section_4_fetal_condition_analysis',

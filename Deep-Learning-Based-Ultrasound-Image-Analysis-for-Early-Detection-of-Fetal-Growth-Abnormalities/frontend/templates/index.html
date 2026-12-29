@@ -13,6 +13,7 @@
          CSS CUSTOM PROPERTIES — MEDICAL DEEP THEME
       ================================================================ */
       :root {
+        color-scheme: dark;
         --navy-900: #0a0e1a;
         --navy-800: #0d1b2a;
         --navy-700: #1a2744;
@@ -351,6 +352,172 @@
         font-size: 0.72rem;
         color: var(--text-muted);
         margin-top: 2px;
+      }
+
+      /* Dropdown select & options dark theme styling */
+      select.form-input {
+        color-scheme: dark;
+        background-color: var(--navy-800);
+        color: var(--text-primary);
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300b4d8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1.1em;
+        padding-right: 2.5rem;
+      }
+
+      select.form-input option {
+        background-color: #0d1b2a !important;
+        color: #f1f5f9 !important;
+        padding: 10px 14px;
+        font-size: 0.92rem;
+      }
+
+      select.form-input option:checked {
+        background-color: #0077b6 !important;
+        color: #ffffff !important;
+      }
+
+      select.form-input option:hover,
+      select.form-input option:focus {
+        background-color: #1e3a5f !important;
+        color: #ffffff !important;
+      }
+
+      body.light-theme select.form-input {
+        color-scheme: light;
+        background-color: #ffffff;
+        color: #0f172a;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230077b6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      }
+
+      body.light-theme select.form-input option {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+      }
+
+      body.light-theme select.form-input option:checked {
+        background-color: #0077b6 !important;
+        color: #ffffff !important;
+      }
+
+      /* ================================================================
+         GROWTH STATUS & BIOMETRY TABLE STYLES
+      ================================================================ */
+      .growth-status-banner {
+        border-radius: 16px;
+        padding: 1.8rem 2rem;
+        margin-bottom: 2rem;
+        text-align: center;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+      }
+      .growth-status-normal {
+        background: linear-gradient(135deg, rgba(46, 125, 50, 0.28), rgba(76, 175, 80, 0.14));
+        border: 2px solid #2e7d32;
+        box-shadow: 0 8px 32px rgba(46, 125, 50, 0.25);
+      }
+      .growth-status-abnormal {
+        background: linear-gradient(135deg, rgba(198, 40, 40, 0.32), rgba(239, 68, 68, 0.16));
+        border: 2px solid #ef4444;
+        box-shadow: 0 8px 32px rgba(239, 68, 68, 0.25);
+      }
+      .status-title {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.85rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+      }
+      .growth-status-normal .status-title {
+        color: #4caf50;
+        text-shadow: 0 0 20px rgba(76, 175, 80, 0.5);
+      }
+      .growth-status-abnormal .status-title {
+        color: #ef4444;
+        text-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+      }
+      .status-explanation {
+        font-size: 1.05rem;
+        color: #e8f4fd;
+        max-width: 800px;
+        margin: 0.5rem auto 0;
+        line-height: 1.5;
+      }
+
+      .biometry-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin: 1.5rem 0 2rem;
+        border-radius: 12px;
+        border: 1px solid var(--glass-border);
+        background: rgba(13, 27, 42, 0.5);
+      }
+      .biometry-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+      .biometry-table th {
+        background: rgba(0, 119, 182, 0.3);
+        color: var(--teal-300);
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid rgba(0, 180, 216, 0.3);
+      }
+      .biometry-table td {
+        padding: 1.1rem 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        font-size: 0.95rem;
+        color: var(--text-primary);
+        vertical-align: middle;
+      }
+      .biometry-table tr:last-child td {
+        border-bottom: none;
+      }
+      .biometry-table tr:hover td {
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .badge-normal {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(46, 125, 50, 0.25);
+        color: #6fcf97;
+        border: 1px solid #4caf50;
+        padding: 0.35rem 0.85rem;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.82rem;
+      }
+      .badge-abnormal {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(239, 68, 68, 0.25);
+        color: #ff6b6b;
+        border: 1px solid #ef4444;
+        padding: 0.35rem 0.85rem;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.82rem;
+      }
+      .comparison-item {
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.6rem;
+        font-family: monospace;
+        font-size: 0.9rem;
       }
 
       /* ================================================================
@@ -1596,6 +1763,7 @@
          LIGHT THEME VARIABLES & TOGGLE
       ================================================================ */
       body.light-theme {
+        color-scheme: light;
         --navy-900: #f0f4f8;
         --navy-800: #e1e8f0;
         --navy-700: #cbd5e1;
@@ -1929,6 +2097,54 @@
               </div>
             </div>
 
+            <!-- Pregnancy Month (Gestational Age) Manual Input -->
+            <div class="form-row" style="margin-top: 0.6rem;">
+              <div class="form-group" style="flex: 1;">
+                <label class="form-label" for="pregnancyMonth">
+                  <i class="fas fa-calendar-check" style="color: var(--cyan-400); margin-right: 4px;"></i> Pregnancy Month (Gestational Age) <span style="font-size: 0.78rem; color: var(--teal-300); font-weight: 500; margin-left: 6px;">(Optional — if known)</span>
+                </label>
+                <select id="pregnancyMonth" class="form-input" style="cursor: pointer; font-size: 0.95rem; color-scheme: dark;">
+                  <option value="" selected style="background-color: #0d1b2a; color: #f1f5f9;">-- Optional: Select Month (1 to 9 if known) --</option>
+                  <option value="1" style="background-color: #0d1b2a; color: #f1f5f9;">Month 1 (Weeks 1 – 4)</option>
+                  <option value="2" style="background-color: #0d1b2a; color: #f1f5f9;">Month 2 (Weeks 5 – 8)</option>
+                  <option value="3" style="background-color: #0d1b2a; color: #f1f5f9;">Month 3 (Weeks 9 – 13)</option>
+                  <option value="4" style="background-color: #0d1b2a; color: #f1f5f9;">Month 4 (Weeks 14 – 17)</option>
+                  <option value="5" style="background-color: #0d1b2a; color: #f1f5f9;">Month 5 (Weeks 18 – 21)</option>
+                  <option value="6" style="background-color: #0d1b2a; color: #f1f5f9;">Month 6 (Weeks 22 – 26)</option>
+                  <option value="7" style="background-color: #0d1b2a; color: #f1f5f9;">Month 7 (Weeks 27 – 30)</option>
+                  <option value="8" style="background-color: #0d1b2a; color: #f1f5f9;">Month 8 (Weeks 31 – 35)</option>
+                  <option value="9" style="background-color: #0d1b2a; color: #f1f5f9;">Month 9 (Weeks 36 – 40)</option>
+                </select>
+                <span class="input-hint">
+                  <i class="fas fa-info-circle"></i> Optional reference month. If you know the month, select it to compare measurements against clinical ranges. If unknown, leave blank and the system will extract FL, HC, and BPD and assess condition using deep learning.
+                </span>
+              </div>
+            </div>
+
+            <!-- Expected Reference Ranges Preview Card -->
+            <div id="monthReferencePreview" class="hidden" style="margin-top: 0.8rem; margin-bottom: 1.2rem; background: rgba(0, 180, 216, 0.08); border: 1px solid rgba(0, 180, 216, 0.25); border-radius: 12px; padding: 1rem 1.25rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; flex-wrap: wrap; gap: 0.5rem;">
+                <span style="font-weight: 700; color: var(--cyan-400); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                  <i class="fas fa-book-medical"></i> Expected Measurement Ranges for <span id="refMonthTitle">—</span>
+                </span>
+                <span style="font-size: 0.72rem; color: var(--teal-300); background: rgba(0, 180, 216, 0.15); padding: 3px 10px; border-radius: 12px; font-weight: 600;">Standard: Hadlock / INTERGROWTH-21st</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.8rem; text-align: center;">
+                <div style="background: rgba(0,0,0,0.3); padding: 0.7rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06);">
+                  <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Femur Length (FL)</div>
+                  <div id="refFlValue" style="font-size: 1.15rem; font-weight: 700; color: var(--teal-300); margin-top: 0.2rem;">—</div>
+                </div>
+                <div style="background: rgba(0,0,0,0.3); padding: 0.7rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06);">
+                  <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Head Circumference (HC)</div>
+                  <div id="refHcValue" style="font-size: 1.15rem; font-weight: 700; color: var(--teal-300); margin-top: 0.2rem;">—</div>
+                </div>
+                <div style="background: rgba(0,0,0,0.3); padding: 0.7rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06);">
+                  <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Biparietal Diameter (BPD)</div>
+                  <div id="refBpdValue" style="font-size: 1.15rem; font-weight: 700; color: var(--teal-300); margin-top: 0.2rem;">—</div>
+                </div>
+              </div>
+            </div>
+
             <!-- Upload Zone -->
             <div class="upload-zone" id="uploadZone">
               <div class="upload-icon-wrap" style="margin-bottom: 1rem;">
@@ -2065,10 +2281,20 @@
 
             <div class="results-dashboard" style="display: block;">
               
+              <!-- ── FETAL GROWTH STATUS BANNER ── -->
+              <div id="growthStatusBanner" class="growth-status-banner growth-status-normal">
+                <div class="status-title" id="statusTitle">
+                  <i class="fas fa-check-circle"></i> Fetal Growth Status: NORMAL
+                </div>
+                <div class="status-explanation" id="statusExplanation">
+                  All extracted biometric measurements (FL, HC, BPD) conform to expected reference ranges for the selected pregnancy month.
+                </div>
+              </div>
+
               <!-- Patient Information Card -->
-              <div class="patient-id-card" style="margin-bottom: 2rem; text-align: center; max-width: 600px; margin-left: auto; margin-right: auto; padding: 1.2rem;">
-                <div style="font-size: 0.85rem; color: var(--teal-400); font-weight: 700; text-transform: uppercase; margin-bottom: 0.8rem; letter-spacing: 0.05em;"><i class="fas fa-id-card"></i> Patient Record</div>
-                <div id="patientInfoText" style="font-size: 1.15rem; font-weight: 500;"></div>
+              <div class="patient-id-card" style="margin-bottom: 2rem; text-align: center; max-width: 800px; margin-left: auto; margin-right: auto; padding: 1.25rem;">
+                <div style="font-size: 0.85rem; color: var(--teal-400); font-weight: 700; text-transform: uppercase; margin-bottom: 0.6rem; letter-spacing: 0.05em;"><i class="fas fa-id-card"></i> Patient Record & Reference Details</div>
+                <div id="patientInfoText" style="font-size: 1.05rem; font-weight: 500; line-height: 1.6;"></div>
               </div>
 
               <!-- Full Horizontal Container -->
@@ -2077,6 +2303,45 @@
                 <!-- Box Heading -->
                 <div style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid rgba(0, 180, 216, 0.3); padding-bottom: 1rem;">
                   <h3 style="font-size: 1.8rem; color: var(--cyan-400); font-weight: 700; text-transform: uppercase; letter-spacing: 2px;"><i class="fas fa-microscope"></i> Analysis Findings</h3>
+                </div>
+
+                <!-- ── FETAL BIOMETRIC MEASUREMENT ANALYSIS SECTION ── -->
+                <div style="margin-bottom: 2.5rem; background: rgba(0,0,0,0.22); border: 1px solid rgba(0,180,216,0.25); border-radius: 14px; padding: 1.5rem;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <h4 style="font-size: 1.25rem; color: var(--cyan-400); margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                      <i class="fas fa-ruler-combined"></i> Fetal Measurement Analysis
+                    </h4>
+                    <span id="biometryRefBadge" style="font-size: 0.8rem; background: rgba(0, 180, 216, 0.15); border: 1px solid rgba(0, 180, 216, 0.3); color: var(--teal-300); padding: 4px 12px; border-radius: 20px; font-weight: 600;">
+                      Reference: Month —
+                    </span>
+                  </div>
+
+                  <!-- Biometry Table -->
+                  <div class="biometry-table-wrap" style="margin: 0 0 1.2rem;">
+                    <table class="biometry-table">
+                      <thead>
+                        <tr>
+                          <th>Parameter</th>
+                          <th>Expected Range for Month</th>
+                          <th>Obtained from Ultrasound</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="biometryTableBody">
+                        <!-- Populated dynamically via JS -->
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <!-- Step-by-Step Comparison Detail Cards -->
+                  <div style="margin-top: 1.2rem;">
+                    <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.6rem;">
+                      <i class="fas fa-balance-scale"></i> Parameter Comparison Summary:
+                    </div>
+                    <div id="biometryComparisonsList">
+                      <!-- Populated dynamically via JS -->
+                    </div>
+                  </div>
                 </div>
 
                 <!-- HERO SECTION: 3 Images Side by Side -->
@@ -2474,6 +2739,40 @@
     }
 
     // ────────────────────────────────────────────────────────────
+    // CLINICAL MONTHLY REFERENCE RANGES (HADLOCK / INTERGROWTH-21st)
+    // ────────────────────────────────────────────────────────────
+    const MONTHLY_REFERENCES = {
+      1: { month: "Month 1", weeks: "Weeks 1–4", fl: "Not measurable (< 1 mm)", hc: "Not measurable (< 5 mm)", bpd: "Not measurable (< 2 mm)" },
+      2: { month: "Month 2", weeks: "Weeks 5–8", fl: "Not measurable (CRL stage)", hc: "Not measurable (CRL stage)", bpd: "Not measurable (CRL stage)" },
+      3: { month: "Month 3", weeks: "Weeks 9–13", fl: "7.0 – 13.0 mm", hc: "60.0 – 90.0 mm", bpd: "15.0 – 26.0 mm" },
+      4: { month: "Month 4", weeks: "Weeks 14–17", fl: "14.0 – 25.0 mm", hc: "95.0 – 145.0 mm", bpd: "26.0 – 41.0 mm" },
+      5: { month: "Month 5", weeks: "Weeks 18–21", fl: "25.0 – 38.0 mm", hc: "146.0 – 195.0 mm", bpd: "40.0 – 54.0 mm" },
+      6: { month: "Month 6", weeks: "Weeks 22–26", fl: "38.0 – 50.0 mm", hc: "196.0 – 252.0 mm", bpd: "52.0 – 68.0 mm" },
+      7: { month: "Month 7", weeks: "Weeks 27–30", fl: "50.0 – 60.0 mm", hc: "250.0 – 292.0 mm", bpd: "67.0 – 80.0 mm" },
+      8: { month: "Month 8", weeks: "Weeks 31–35", fl: "59.0 – 69.0 mm", hc: "290.0 – 325.0 mm", bpd: "79.0 – 90.0 mm" },
+      9: { month: "Month 9", weeks: "Weeks 36–40", fl: "68.0 – 79.0 mm", hc: "320.0 – 355.0 mm", bpd: "88.0 – 99.0 mm" }
+    };
+
+    const pregnancyMonthSelect = document.getElementById('pregnancyMonth');
+    if (pregnancyMonthSelect) {
+      pregnancyMonthSelect.addEventListener('change', (e) => {
+        const m = parseInt(e.target.value, 10);
+        const previewBox = document.getElementById('monthReferencePreview');
+        if (MONTHLY_REFERENCES[m]) {
+          const ref = MONTHLY_REFERENCES[m];
+          document.getElementById('refMonthTitle').textContent = `${ref.month} (${ref.weeks})`;
+          document.getElementById('refFlValue').textContent = ref.fl;
+          document.getElementById('refHcValue').textContent = ref.hc;
+          document.getElementById('refBpdValue').textContent = ref.bpd;
+          previewBox.classList.remove('hidden');
+        } else {
+          previewBox.classList.add('hidden');
+        }
+        validateForm();
+      });
+    }
+
+    // ────────────────────────────────────────────────────────────
     // FORM VALIDATION
     // ────────────────────────────────────────────────────────────
     function validateForm() {
@@ -2482,6 +2781,7 @@
       const btn = document.getElementById('analyzeBtn');
       const phoneClean = phone.replace(/[\s\-\(\)]/g, '');
       const phoneValid = /^(\+?\d{10,15})$/.test(phoneClean);
+      // Pregnancy month is now optional; only image, name, and phone are mandatory
       btn.disabled = !(selectedFile && name.length >= 2 && phoneValid);
     }
 
@@ -2518,9 +2818,10 @@
     async function analyzeImage() {
       const name = document.getElementById('patientName').value.trim();
       const phone = document.getElementById('patientPhone').value.trim();
+      const month = document.getElementById('pregnancyMonth') ? document.getElementById('pregnancyMonth').value : '';
 
       if (!selectedFile || !name || !phone) {
-        showUploadError('Please fill in all required fields and select an image.');
+        showUploadError('Please fill in Patient Name, Contact Phone, and select an ultrasound image.');
         return;
       }
 
@@ -2535,6 +2836,9 @@
       formData.append('image', selectedFile);
       formData.append('patient_name', name);
       formData.append('patient_phone', phone);
+      if (month) {
+        formData.append('pregnancy_month', month);
+      }
 
       try {
         // Simulate progressive steps while waiting
@@ -2589,18 +2893,102 @@
     function displayResults(result) {
       const d = result.diagnosis;
       const pred = d.prediction;
+      const biometry = d.biometry || {};
+      const overallStatus = biometry.overall_status || d.fetal_growth_status || 'NORMAL';
+      const isNormal = (overallStatus === 'NORMAL');
+      const monthSpecified = biometry.month_specified !== false && Boolean(biometry.pregnancy_month_num);
 
-      // Patient info banner
+      // 1. Prominent Fetal Growth Status Banner
+      const statusBanner = document.getElementById('growthStatusBanner');
+      const statusTitle = document.getElementById('statusTitle');
+      const statusExplanation = document.getElementById('statusExplanation');
+
+      if (statusBanner) {
+        statusBanner.className = 'growth-status-banner ' + (isNormal ? 'growth-status-normal' : 'growth-status-abnormal');
+        if (monthSpecified) {
+          statusTitle.innerHTML = isNormal
+            ? '<i class="fas fa-check-circle" style="color: #4caf50;"></i> Fetal Growth Status: NORMAL'
+            : '<i class="fas fa-exclamation-triangle" style="color: #ef4444;"></i> Fetal Growth Status: ABNORMAL';
+        } else {
+          statusTitle.innerHTML = isNormal
+            ? '<i class="fas fa-check-circle" style="color: #4caf50;"></i> Fetal Growth Status: NORMAL <span style="font-size:0.95rem; font-weight:500; opacity:0.85; margin-left: 6px;">(AI Pattern Assessment)</span>'
+            : '<i class="fas fa-exclamation-triangle" style="color: #ef4444;"></i> Fetal Growth Status: ABNORMAL <span style="font-size:0.95rem; font-weight:500; opacity:0.85; margin-left: 6px;">(AI Pattern Assessment)</span>';
+        }
+        statusExplanation.textContent = biometry.explanation || 'Biometric analysis completed.';
+      }
+
+      // 2. Patient info banner with Selected Month
+      const reportDateStr = d.timestamp ? new Date(d.timestamp).toLocaleString() : 'Just now';
+      const monthDisplayStr = monthSpecified ? (d.pregnancy_month || 'Month ' + biometry.pregnancy_month_num) : 'Not Specified';
       document.getElementById('patientInfoText').innerHTML =
-        `Patient: <strong>${d.patient_name}</strong> | Phone: <strong>${d.patient_phone}</strong> | Report ID: <strong>${d.report.structured?.report_id || 'N/A'}</strong>`;
+        `Patient: <strong>${d.patient_name}</strong> &nbsp;|&nbsp; ` +
+        `Phone: <strong>${d.patient_phone}</strong> &nbsp;|&nbsp; ` +
+        `Selected Pregnancy Month: <strong style="color: ${monthSpecified ? 'var(--cyan-400)' : 'var(--text-muted)'};">${monthDisplayStr}</strong> &nbsp;|&nbsp; ` +
+        `Analysis Date: <strong>${reportDateStr}</strong> &nbsp;|&nbsp; ` +
+        `Growth Status: <strong style="color: ${isNormal ? '#4caf50' : '#ef4444'};">${overallStatus}</strong>`;
+
+      // 3. Populate Fetal Measurement Analysis Table
+      const biometryBadge = document.getElementById('biometryRefBadge');
+      if (biometryBadge) {
+        biometryBadge.textContent = monthSpecified ? `Reference: ${d.pregnancy_month}` : `Reference: Not Specified (Scan Measurements Only)`;
+      }
+
+      const tbody = document.getElementById('biometryTableBody');
+      if (tbody) {
+        tbody.innerHTML = '';
+        (biometry.table || []).forEach(row => {
+          let badgeHtml = '';
+          if (!monthSpecified) {
+            badgeHtml = `<span class="badge-normal" style="background: rgba(0, 180, 216, 0.15); border-color: rgba(0, 180, 216, 0.4); color: var(--teal-300);"><i class="fas fa-ruler"></i> Measured (Scan ROI)</span>`;
+          } else if (row.status === 'Normal') {
+            badgeHtml = `<span class="badge-normal"><i class="fas fa-check"></i> Normal (Within Range)</span>`;
+          } else {
+            badgeHtml = `<span class="badge-abnormal"><i class="fas fa-exclamation-circle"></i> Abnormal (${row.diff || 'Outside Range'})</span>`;
+          }
+          tbody.innerHTML += `
+            <tr>
+              <td><strong style="color: var(--teal-300);">${row.parameter}</strong></td>
+              <td><span style="font-family: monospace; color: ${monthSpecified ? 'var(--text-primary)' : 'var(--text-muted)'}; font-size: 0.95rem;">${row.expected_range}</span></td>
+              <td><strong style="font-family: monospace; color: var(--cyan-400); font-size: 1.05rem;">${row.obtained}</strong></td>
+              <td>${badgeHtml}</td>
+            </tr>
+          `;
+        });
+      }
+
+      // 4. Populate Step-by-Step Parameter Comparison Summary
+      const compContainer = document.getElementById('biometryComparisonsList');
+      if (compContainer) {
+        compContainer.innerHTML = '';
+        if (!monthSpecified) {
+          compContainer.innerHTML = `
+            <div class="comparison-item" style="border-left: 4px solid var(--teal-500); background: rgba(0, 180, 216, 0.08); padding: 0.9rem 1.1rem;">
+              <div style="font-weight: 700; color: var(--cyan-400); margin-bottom: 0.2rem;"><i class="fas fa-info-circle"></i> Gestational Month Not Specified:</div>
+              <div style="color: var(--text-primary); font-size: 0.9rem; line-height: 1.5;">
+                Biometric measurements (FL, HC, BPD) were extracted directly from the ultrasound image. Reference range comparison was omitted because the pregnancy month was not provided. If you know the gestational month, select it during upload to see automated percentile comparison.
+              </div>
+            </div>
+          `;
+        } else {
+          (biometry.comparisons || []).forEach(comp => {
+            const isWithin = comp.includes('Within Expected Range');
+            const borderCol = isWithin ? '#4caf50' : '#ef4444';
+            const textCol = isWithin ? '#6fcf97' : '#ff6b6b';
+            const icon = isWithin ? '✓' : '⚠';
+            compContainer.innerHTML += `
+              <div class="comparison-item" style="border-left: 4px solid ${borderCol};">
+                <strong style="color: ${textCol};">${icon}</strong> &nbsp;<span style="color: var(--text-primary);">${comp}</span>
+              </div>
+            `;
+          });
+        }
+      }
 
       // Diagnosis label & confidence — use model risk level from backend
       const riskLevel = pred.risk_level || pred.primary_diagnosis;
       document.getElementById('diagLabel').textContent = riskLevel.toUpperCase();
       document.getElementById('confBar').style.width = pred.confidence_percentage + '%';
       document.getElementById('confValue').textContent = pred.confidence_percentage.toFixed(1) + '%';
-
-      // Risk badge logic removed because it was merged into diagLabel in the new UI
 
       // Probability bars — prefer risk_probabilities from U-Net model
       const probContainer = document.getElementById('probBars');
@@ -2646,19 +3034,42 @@
       // Nutrients
       buildNutrientCards(d.report.structured);
 
-      // Set image sources for the new horizontal tabs
+      // Set image sources for the 3-card display with resilient fallback
       const getBaseUrl = () => window.location.port === '3000' ? `http://${window.location.hostname}:5000` : '';
       
       const origImgEl = document.getElementById('vizOrigImage');
-      if (origImgEl) origImgEl.src = getBaseUrl() + d.image_path;
+      if (origImgEl) {
+        const origPath = d.image_path || (d.visualizations && (d.visualizations.original_image || d.visualizations.enhanced_image_path));
+        if (origPath) {
+          origImgEl.src = getBaseUrl() + (origPath.startsWith('/') ? '' : '/') + origPath;
+        } else if (currentFile) {
+          origImgEl.src = URL.createObjectURL(currentFile);
+        }
+      }
       
       if (d.visualizations && d.visualizations.available) {
         const gradcamImgEl = document.getElementById('vizGradcamImage');
-        if (gradcamImgEl) gradcamImgEl.src = getBaseUrl() + d.visualizations.gradcam_path;
+        const gPath = d.visualizations.gradcam_path || d.visualizations.gradcam_heatmap || d.visualizations.gradcam;
+        if (gradcamImgEl && gPath) {
+          gradcamImgEl.src = getBaseUrl() + (gPath.startsWith('/') ? '' : '/') + gPath;
+          gradcamImgEl.onerror = () => {
+            if (!gradcamImgEl.dataset.retried) {
+              gradcamImgEl.dataset.retried = "true";
+              gradcamImgEl.src = `http://${window.location.hostname}:5000` + (gPath.startsWith('/') ? '' : '/') + gPath;
+            }
+          };
+        }
         
         const segmentedImgEl = document.getElementById('vizSegmentedImage');
-        if (segmentedImgEl && d.visualizations.segmentation_path) {
-          segmentedImgEl.src = getBaseUrl() + d.visualizations.segmentation_path;
+        const sPath = d.visualizations.segmentation_path || d.visualizations.segmentation_overlay || d.visualizations.segmentation;
+        if (segmentedImgEl && sPath) {
+          segmentedImgEl.src = getBaseUrl() + (sPath.startsWith('/') ? '' : '/') + sPath;
+          segmentedImgEl.onerror = () => {
+            if (!segmentedImgEl.dataset.retried) {
+              segmentedImgEl.dataset.retried = "true";
+              segmentedImgEl.src = `http://${window.location.hostname}:5000` + (sPath.startsWith('/') ? '' : '/') + sPath;
+            }
+          };
         }
       }
 
@@ -2779,6 +3190,10 @@
       imageInput.value = '';
       document.getElementById('patientName').value = '';
       document.getElementById('patientPhone').value = '';
+      const pm = document.getElementById('pregnancyMonth');
+      if (pm) pm.value = '';
+      const mPrev = document.getElementById('monthReferencePreview');
+      if (mPrev) mPrev.classList.add('hidden');
       document.getElementById('previewContainer').classList.remove('visible');
       document.getElementById('analyzeBtn').disabled = true;
       document.getElementById('uploadCard').classList.remove('hidden');
@@ -2805,12 +3220,21 @@
     
     themeToggleBtn.addEventListener('click', () => {
       document.body.classList.toggle('light-theme');
-      if (document.body.classList.contains('light-theme')) {
+      const isLight = document.body.classList.contains('light-theme');
+      if (isLight) {
         themeIcon.classList.remove('fa-sun');
         themeIcon.classList.add('fa-moon');
       } else {
         themeIcon.classList.remove('fa-moon');
         themeIcon.classList.add('fa-sun');
+      }
+      const pmSelect = document.getElementById('pregnancyMonth');
+      if (pmSelect) {
+        pmSelect.style.colorScheme = isLight ? 'light' : 'dark';
+        Array.from(pmSelect.options).forEach(opt => {
+          opt.style.backgroundColor = isLight ? '#ffffff' : '#0d1b2a';
+          opt.style.color = isLight ? '#0f172a' : '#f1f5f9';
+        });
       }
     });
     </script>
